@@ -20,29 +20,41 @@ object GeminiRouter {
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(25, TimeUnit.SECONDS)
-        .readTimeout(45, TimeUnit.SECONDS)
+        .readTimeout(50, TimeUnit.SECONDS)
         .build()
 
     fun callWithFallback(
         apiKey: String,
         systemPrompt: String,
-        userPrompt: String
+        userPrompt: String,
+        imageBase64: String? = null
     ): Result<Pair<String, JSONObject>> {
         val errors = mutableListOf<String>()
         for (model in MODELS) {
             try {
                 val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey"
+                val parts = JSONArray().apply {
+                    put(JSONObject().put("text", userPrompt))
+                    if (!imageBase64.isNullOrBlank()) {
+                        put(JSONObject().apply {
+                            put("inlineData", JSONObject().apply {
+                                put("mimeType", "image/jpeg")
+                                put("data", imageBase64)
+                            })
+                        })
+                    }
+                }
                 val payload = JSONObject().apply {
                     put("systemInstruction", JSONObject().apply {
                         put("parts", JSONArray().put(JSONObject().put("text", systemPrompt)))
                     })
                     put("contents", JSONArray().put(JSONObject().apply {
                         put("role", "user")
-                        put("parts", JSONArray().put(JSONObject().put("text", userPrompt)))
+                        put("parts", parts)
                     }))
                     put("generationConfig", JSONObject().apply {
                         put("responseMimeType", "application/json")
-                        put("temperature", 0.2)
+                        put("temperature", 0.15)
                     })
                 }
                 val req = Request.Builder()
