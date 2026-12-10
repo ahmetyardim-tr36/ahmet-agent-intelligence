@@ -1,4 +1,4 @@
-name: Build Ahmet Agent Intelligence APK v1.2
+name: Build Ahmet Agent Intelligence APK v1.5
 
 on:
   push:
@@ -25,13 +25,13 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AhmetAgentIntelligence-v1.2-debug-apk
+          name: AhmetAgentIntelligence-v1.5-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Create Release v1.2
+      - name: Create Release v1.5
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk AhmetAgentIntelligence-v1.2-debug.apk
-          gh release create "v1.2.${{ github.run_number }}" AhmetAgentIntelligence-v1.2-debug.apk \
-            --title "Ahmet Agent Intelligence v1.2.${{ github.run_number }}" \
-            --notes "v1.2: Çoklu Gemini API anahtarı yedekleme ve Sohbet + Tarayıcı çift modu."
+          cp app/build/outputs/apk/debug/app-debug.apk AhmetAgentIntelligence-v1.5-debug.apk
+          gh release create "v1.5.${{ github.run_number }}" AhmetAgentIntelligence-v1.5-debug.apk \
+            --title "Ahmet Agent Intelligence v1.5.${{ github.run_number }}" \
+            --notes "v1.5: 14 ayrı API anahtarı kutucuğu (tekrar kontrolü + AI Studio linki), 800 adım sınırı ve doğal sohbet + isteğe bağlı tarayıcı ajanı."
